@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WalletPolicyCloud</title>
+  <style>
+    :root {
+      --bg: #0A0A14;
+      --surf: #12121C;
+      --surf-2: #171726;
+      --primary: #7C3AED;
+      --primary-soft: rgba(124, 58, 237, 0.16);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.08);
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #3B82F6;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.14), transparent 22%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 22%), var(--surf);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), #4C1D95);
+      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.35);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .eyebrow, .table th, .mini-label, .badge, .filter, .agent-role, .section-kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+    }
+
+    .eyebrow, .mini-label, .table th, .agent-role, .section-kicker {
+      color: var(--muted);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav button {
+      width: 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-left: 3px solid transparent;
+      border-radius: 10px;
+      padding: 12px 12px 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .nav button:hover,
+    .nav button:focus-visible {
+      color: var(--text);
+      background: rgba(255,255,255,0.03);
+      outline: none;
+    }
+
+    .nav button.active {
+      color: var(--text);
+      background: var(--primary-soft);
+      border-color: rgba(124, 58, 237, 0.28);
+      border-left-color: var(--primary);
+    }
+
+    .nav-icon {
+      width: 16px;
+      text-align: center;
+      opacity: 0.8;
+      flex: 0 0 16px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.02);
+      display: grid;
+      gap: 12px;
+    }
+
+    .status-row, .footer-metrics {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(16,185,129,0.65);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); }
+      100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+    }
+
+    main {
+      padding: 32px;
+      overflow: auto;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar h2 {
+      margin: 6px 0 8px;
+      font-size: 32px;
+      line-height: 1.05;
+    }
+
+    .toolbar p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      max-width: 780px;
+      line-height: 1.6;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter, .button {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .button.primary {
+      background: var(--primary);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .refresh {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .refresh-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      box-shadow: 0 0 12px rgba(124, 58, 237, 0.6);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 24%), var(--surf);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .metric-value {
+      margin: 8px 0 10px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .delta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .delta strong.success { color: var(--success); }
+    .delta strong.warning { color: var(--warning); }
+    .delta strong.danger { color: var(--danger); }
+    .delta strong.info { color: var(--info); }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head h3 {
+      margin: 4px 0 6px;
+      font-size: 16px;
+    }
+
+    .panel-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .table td {
+      padding: 13px 14px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      vertical-align: top;
+    }
+
+    .table th {
+      padding: 13px 14px;
+      text-align: left;
+      background: rgba(255,255,255,0.02);
+      position: sticky;
+      top: 0;
+    }
+
+    .table tbody tr:hover {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-weight: 600;
+    }
+
+    .badge.success { color: var(--success); background: rgba(16,185,129,0.15); }
+    .badge.warning { color: var(--warning); background: rgba(245,158,11,0.15); }
+    .badge.danger { color: var(--danger); background: rgba(239,68,68,0.15); }
+    .badge.info { color: var(--info); background: rgba(59,130,246,0.15); }
+    .badge.primary { color: #cdb7ff; background: rgba(124,58,237,0.18); }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .agent-card, .list-item, .insight {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .agent-card h4, .list-item h4, .insight h4 {
+      margin: 4px 0 6px;
+      font-size: 14px;
+    }
+
+    .agent-card p, .list-item p, .insight p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .agent-top, .list-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .agent-metrics {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .span-full {
+      grid-column: 1 / -1;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      gap: 10px;
+      min-height: 220px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.01);
+      padding: 24px;
+    }
+
+    .chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      align-items: end;
+      gap: 10px;
+      height: 180px;
+      margin-top: 8px;
+    }
+
+    .bar-col {
+      display: grid;
+      gap: 10px;
+      align-items: end;
+      justify-items: center;
+      min-width: 0;
+    }
+
+    .bar {
+      width: 100%;
+      border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, #9f72ff, var(--primary));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+      min-height: 22px;
+    }
+
+    .bar.alt { background: linear-gradient(180deg, #60A5FA, var(--info)); }
+    .bar.warn { background: linear-gradient(180deg, #FCD34D, var(--warning)); }
+
+    .bar-label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .severity {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .focus-ring:focus-visible,
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 1120px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-grid { grid-template-columns: 1fr; }
+      .list-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      main { padding: 20px; }
+      .metrics { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">WP</div>
+        <div class="eyebrow">Wallet Policy Infra</div>
+        <h1>WalletPolicyCloud</h1>
+        <p>Central policy control plane for fleets of agent wallets with global enforcement.</p>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="active" data-view="dashboard"><span class="nav-icon">◫</span> Policy Dashboard</button>
+        <button data-view="templates"><span class="nav-icon">▣</span> Template Library</button>
+        <button data-view="enforcement"><span class="nav-icon">☰</span> Enforcement Log</button>
+        <button data-view="violations"><span class="nav-icon">⚠</span> Violation Alerts</button>
+        <button data-view="reports"><span class="nav-icon">⎙</span> Audit Reports</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span class="status-pill"><span class="pulse" aria-hidden="true"></span> 7 agents active</span>
+          <span class="badge success">99.92% uptime</span>
+        </div>
+        <div class="footer-metrics">
+          <div>
+            <div class="mini-label">Token/day</div>
+            <strong class="mono">18.1M</strong>
+          </div>
+          <div>
+            <div class="mini-label">Critical model</div>
+            <strong>mimo-v2.5pro</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <section class="view active" id="view-dashboard">
+        <div class="toolbar">
+          <div>
+            <div class="eyebrow">Policy Dashboard</div>
+            <h2>Global policy posture across EVM + Solana fleets</h2>
+            <p>Monitor live enforcement health, delegated wallet permissions, and policy drift. The control room aggregates multi-agent insights so operators reach time-to-insight in under 30 seconds.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="filter">All chains</button>
+            <button class="filter">Last 24h</button>
+            <button class="button primary">Publish override</button>
+            <div class="refresh"><span class="refresh-dot"></span> Auto-refresh 30s</div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <article class="card">
+            <div class="mini-label">Policies enforced</div>
+            <div class="metric-value">1,284</div>
+            <div class="delta"><strong class="success">+8.7%</strong> vs previous window</div>
+          </article>
+          <article class="card">
+            <div class="mini-label">Protected wallets</div>
+            <div class="metric-value">42,918</div>
+            <div class="delta"><strong class="info">12 chains</strong> EVM + Solana coverage</div>
+          </article>
+          <article class="card">
+            <div class="mini-label">Violation response SLA</div>
+            <div class="metric-value">11.4s</div>
+            <div class="delta"><strong class="success">-2.1s</strong> faster than target</div>
+          </article>
+          <article class="card">
+            <div class="mini-label">Cost / operation</div>
+            <div class="metric-value">$0.0068</div>
+            <div class="delta"><strong class="success">Below</strong> $0.01 requirement</div>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <article class="card">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">Policy coverage</div>
+                <h3>Top active policies</h3>
+                <p>Real-time enforcement totals with assigned agents and exception state.</p>
+              </div>
+              <span class="badge primary">Live index</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table" aria-label="Top active policies">
+                <thead>
+                  <tr>
+                    <th>Policy</th>
+                    <th>Scope</th>
+                    <th>Wallets</th>
+                    <th>Status</th>
+                    <th>Agent owner</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Daily treasury outflow cap</td>
+                    <td class="mono">org/treasury/*</td>
+                    <td class="mono">8,492</td>
+                    <td><span class="badge success">Enforcing</span></td>
+                    <td>Enforcement Agent</td>
+                  </tr>
+                  <tr>
+                    <td>High-risk protocol denylist</td>
+                    <td class="mono">evm/mainnet/*</td>
+                    <td class="mono">13,118</td>
+                    <td><span class="badge warning">2 overrides</span></td>
+                    <td>Override Controller</td>
+                  </tr>
+                  <tr>
+                    <td>Cross-chain signer quorum</td>
+                    <td class="mono">multisig/global</td>
+                    <td class="mono">2,607</td>
+                    <td><span class="badge success">Stable</span></td>
+                    <td>Policy Compiler</td>
+                  </tr>
+                  <tr>
+                    <td>Solana program allowlist</td>
+                    <td class="mono">solana/prod/*</td>
+                    <td class="mono">9,901</td>
+                    <td><span class="badge info">Template-linked</span></td>
+                    <td>Template Manager</td>
+                  </tr>
+                  <tr>
+                    <td>Autonomous spend velocity</td>
+                    <td class="mono">agent/runtime/*</td>
+                    <td class="mono">8,800</td>
+                    <td><span class="badge danger">Drift detected</span></td>
+                    <td>Violation Detector</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">Agent topology</div>
+                <h3>Autonomous coordination</h3>
+                <p>Seven specialized agents continuously manage policy compilation, enforcement, reporting, and audit workflows.</p>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="agent-card">
+                <div class="agent-top">
+                  <div>
+                    <div class="agent-role">Agent 1</div>
+                    <h4>Policy Compiler</h4>
+                  </div>
+                  <span class="badge success">Healthy</span>
+                </div>
+                <p>Compiles templates into chain-specific policy bundles and validates delegated permission scopes.</p>
+                <div class="agent-metrics"><span>2.8M tokens/day</span><span>412 builds</span></div>
+              </div>
+              <div class="agent-card">
+                <div class="agent-top">
+                  <div>
+                    <div class="agent-role">Agent 2</div>
+                    <h4>Enforcement Agent</h4>
+                  </div>
+                  <span class="badge success">Healthy</span>
+                </div>
+                <p>Applies controls across wallet fleets, confirms chain acknowledgements, and escalates edge cases.</p>
+                <div class="agent-metrics"><span>3.4M tokens/day</span><span>18.2k actions</span></div>
+              </div>
+              <div class="agent-card">
+                <div class="agent-top">
+                  <div>
+                    <div class="agent-role">Agent 3</div>
+                    <h4>Violation Detector</h4>
+                  </div>
+                  <span class="badge warning">Watching drift</span>
+                </div>
+                <p>Flags anomalous transaction paths and wallet behavior before execution windows finalize.</p>
+                <div class="agent-metrics"><span>2.1M tokens/day</span><span>39 open alerts</span></div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <article class="card">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">Weekly trend</div>
+                <h3>Policy actions vs violations</h3>
+                <p>Operator confidence improves when enforcement volume rises while confirmed violations remain bounded.</p>
+              </div>
+            </div>
+            <div class="chart" aria-label="Weekly chart of policy actions and violations" role="img">
+              <div class="bar-col"><div class="bar" style="height: 82%"></div><div class="bar-label">Mon</div></div>
+              <div class="bar-col"><div class="bar alt" style="height: 48%"></div><div class="bar-label">Tue</div></div>
+              <div class="bar-col"><div class="bar" style="height: 90%"></div><div class="bar-label">Wed</div></div>
+              <div class="bar-col"><div class="bar warn" style="height: 34%"></div><div class="bar-label">Thu</div></div>
+              <div class="bar-col"><div class="bar" style="height: 76%"></div><div class="bar-label">Fri</div></div>
+              <div class="bar-col"><div class="bar alt" style="height: 54%"></div><div class="bar-label">Sat</div></div>
+              <div class="bar-col"><div class="bar" style="height: 96%"></div><div class="bar-label">Sun</div></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">Agent-driven insights</div>
+                <h3>Immediate operator actions</h3>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="insight">
+                <h4>Override concentration increased on high-risk DeFi routes</h4>
+                <p>Override Controller reports a 14% spike in temporary exemptions tied to one protocol cluster. Audit Logger recommends a narrower template.</p>
+              </div>
+              <div class="insight">
+                <h4>Solana wallet fleet is the fastest-improving segment</h4>
+                <p>Median policy compile-to-enforce time dropped to 7.2 seconds after Template Manager standardized program allowlists.</p>
+              </div>
+              <div class="insight">
+                <h4>Critical decision volume remains within budget envelope</h4>
+                <p>mimo-v2.5pro invocations are concentrated in only 4.2% of workflows, preserving routine cost efficiency.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-templates">
+        <div class="toolbar">
+          <div>
+            <div class="eyebrow">Template Library</div>
+            <h2>Reusable policy blueprints for every wallet class</h2>
+            <p>Standardize how policies are deployed across treasury, agent runtime, market-making, and custody environments while preserving delegated controls.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="filter">All templates</button>
+            <button class="button primary">Create template</button>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <article class="card">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">Library</div>
+                <h3>Template catalog</h3>
+                <p>Ready-to-deploy policy packages with scope inheritance and embedded approval logic.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" aria-label="Template library table">
+                <thead>
+                  <tr>
+                    <th>Template</th>
+                    <th>Coverage</th>
+                    <th>Version</th>
+                    <th>Usage</th>
+                    <th>State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Treasury Guardrails</td>
+                    <td class="mono">EVM + Solana</td>
+                    <td class="mono">v3.4.1</td>
+                    <td>1,220 policies</td>
+                    <td><span class="badge success">Approved</span></td>
+                  </tr>
+                  <tr>
+                    <td>Autonomous Agent Spend</td>
+                    <td class="mono">Agent wallets</td>
+                    <td class="mono">v2.8.0</td>
+                    <td>614 policies</td>
+                    <td><span class="badge warning">Reviewing</span></td>
+                  </tr>
+                  <tr>
+                    <td>Custody Cooldown Matrix</td>
+                    <td class="mono">Custodial vaults</td>
+                    <td class="mono">v1.9.6</td>
+                    <td>302 policies</td>
+                    <td><span class="badge info">Draft</span></td>
+                  </tr>
+                  <tr>
+                    <td>Protocol Denylist Pack</td>
+                    <td class="mono">High-risk routes</td>
+                    <td class="mono">v4.0.0</td>
+                    <td>820 policies</td>
+                    <td><span class="badge success">Live</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">Recommended next step</div>
+                <h3>Template Manager guidance</h3>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="list-item">
+                <div class="list-top"><h4>Autonomous Agent Spend</h4><span class="badge warning">Needs hardening</span></div>
+                <p>Add a spend-velocity cooldown rule for agent wallets that bridge across more than two execution domains within 60 minutes.</p>
+              </div>
+              <div class="list-item">
+                <div class="list-top"><h4>Fast rollout path</h4><span class="badge primary">Low-friction</span></div>
+                <p>Clone Treasury Guardrails and inherit signer quorum controls for organizations onboarding new Solana vaults this week.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-enforcement">
+        <div class="toolbar">
+          <div>
+            <div class="eyebrow">Enforcement Log</div>
+            <h2>Execution ledger for policy decisions and chain acknowledgements</h2>
+            <p>Every compile, apply, reject, and override event is tracked with exact timing, chain scope, and responsible agent.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="filter">Only failures</button>
+            <button class="filter">Export CSV</button>
+          </div>
+        </div>
+
+        <article class="card span-full">
+          <div class="panel-head">
+            <div>
+              <div class="section-kicker">Real-time log</div>
+              <h3>Latest enforcement events</h3>
+              <p>Monospace ledger view optimized for operators comparing multi-chain execution status.</p>
+            </div>
+            <span class="badge success">Streaming</span>
+          </div>
+          <div class="table-wrap">
+            <table class="table mono" aria-label="Enforcement log table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Event</th>
+                  <th>Chain</th>
+                  <th>Wallet scope</th>
+                  <th>Latency</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2026-05-23 10:21:08Z</td>
+                  <td>policy.apply / treasury-outflow-cap</td>
+                  <td>ethereum</td>
+                  <td>org:atlas/treasury/ops</td>
+                  <td>08.1s</td>
+                  <td><span class="badge success">confirmed</span></td>
+                </tr>
+                <tr>
+                  <td>2026-05-23 10:20:44Z</td>
+                  <td>override.issue / protocol-denylist-pack</td>
+                  <td>base</td>
+                  <td>mm:fleet/arb-router-12</td>
+                  <td>03.9s</td>
+                  <td><span class="badge warning">temporary</span></td>
+                </tr>
+                <tr>
+                  <td>2026-05-23 10:20:11Z</td>
+                  <td>policy.reject / autonomous-spend-velocity</td>
+                  <td>solana</td>
+                  <td>agent:research/collector-8</td>
+                  <td>01.6s</td>
+                  <td><span class="badge danger">blocked</span></td>
+                </tr>
+                <tr>
+                  <td>2026-05-23 10:19:52Z</td>
+                  <td>policy.compile / signer-quorum</td>
+                  <td>polygon</td>
+                  <td>org:orion/multisig/global</td>
+                  <td>05.2s</td>
+                  <td><span class="badge info">staged</span></td>
+                </tr>
+                <tr>
+                  <td>2026-05-23 10:19:09Z</td>
+                  <td>audit.append / override-expiry-check</td>
+                  <td>arbitrum</td>
+                  <td>ops:compliance/nightwatch</td>
+                  <td>00.8s</td>
+                  <td><span class="badge success">logged</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-violations">
+        <div class="toolbar">
+          <div>
+            <div class="eyebrow">Violation Alerts</div>
+            <h2>High-signal anomalies surfaced before funds move</h2>
+            <p>Violation Detector correlates wallet behavior, chain routes, and policy drift to prioritize intervention windows for operators and autonomous agents.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="filter">Critical first</button>
+            <button class="button primary">Acknowledge batch</button>
+          </div>
+        </div>
+
+        <div class="list-grid">
+          <article class="card">
+            <div class="list-top"><h4>Cross-domain spend acceleration</h4><span class="badge danger">Critical</span></div>
+            <p>An agent wallet attempted sequential swaps across three chains, exceeding the expected velocity envelope by 2.6x.</p>
+            <div class="severity">
+              <span class="badge info">Wallet: agent/ops-441</span>
+              <span class="badge warning">Window: 14m</span>
+              <span class="badge primary">Confidence: 97%</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="list-top"><h4>Template drift on denylist coverage</h4><span class="badge warning">Elevated</span></div>
+            <p>One production template references an outdated protocol risk score, leaving 182 wallets exposed to a newly flagged contract cluster.</p>
+            <div class="severity">
+              <span class="badge info">Template: protocol-denylist-pack</span>
+              <span class="badge primary">Scope: evm/mainnet</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="list-top"><h4>Signer quorum mismatch</h4><span class="badge warning">Review</span></div>
+            <p>A delegated signer list on Polygon diverged from the compiled policy after a manual vault rotation was detected.</p>
+            <div class="severity">
+              <span class="badge info">Org: orion</span>
+              <span class="badge warning">6 wallets impacted</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="list-top"><h4>Override nearing expiry</h4><span class="badge info">Informational</span></div>
+            <p>Seventeen emergency exemptions expire within the next four hours and will auto-revert to strict enforcement unless renewed.</p>
+            <div class="severity">
+              <span class="badge primary">Auto-revert enabled</span>
+              <span class="badge info">Audit Logger synced</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-reports">
+        <div class="toolbar">
+          <div>
+            <div class="eyebrow">Audit Reports</div>
+            <h2>Traceable evidence for every policy decision</h2>
+            <p>Generate board-ready and regulator-ready reports summarizing enforcement history, overrides, incident response, and token consumption by agent role.</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="filter">Last 7 days</button>
+            <button class="button primary">Generate report</button>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <article class="card">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">Recent outputs</div>
+                <h3>Published audit bundles</h3>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="list-item">
+                <div class="list-top"><h4>Global Enforcement Weekly</h4><span class="badge success">Published</span></div>
+                <p>Covers 42,918 wallets, 1284 active policies, 39 escalations, and all chain acknowledgements for the past 7 days.</p>
+              </div>
+              <div class="list-item">
+                <div class="list-top"><h4>Override Exception Review</h4><span class="badge warning">Pending sign-off</span></div>
+                <p>Summarizes all temporary exemptions above treasury thresholds with rationale, owner, and automatic expiry schedule.</p>
+              </div>
+              <div class="list-item">
+                <div class="list-top"><h4>Critical Decision Cost Ledger</h4><span class="badge info">Draft</span></div>
+                <p>Breaks down mimo-v2.5pro usage to validate token accounting and grant-aligned cost efficiency.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="panel-head">
+              <div>
+                <div class="section-kicker">Reporting agent summary</div>
+                <h3>Grant alignment snapshot</h3>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="insight">
+                <h4>Practical mimo-v2.5 / mimo-v2.5pro usage</h4>
+                <p>Routine workflows stay on mimo-v2.5 while only high-risk enforcement exceptions escalate to mimo-v2.5pro.</p>
+              </div>
+              <div class="insight">
+                <h4>Clear multi-agent token accounting</h4>
+                <p>Daily aggregate remains near 18M tokens with per-agent segmentation included in every report bundle.</p>
+              </div>
+              <div class="insight">
+                <h4>Deployable real-world Web3 control plane</h4>
+                <p>The prototype demonstrates wallet policy coordination for crypto-native organizations and AI agent builders.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const navButtons = document.querySelectorAll('.nav button');
+    const views = document.querySelectorAll('.view');
+
+    navButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.view;
+        navButtons.forEach((btn) => btn.classList.toggle('active', btn === button));
+        views.forEach((view) => view.classList.toggle('active', view.id === `view-${target}`));
+      });
+    });
+  </script>
+</body>
+</html>
